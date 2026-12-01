@@ -10,8 +10,7 @@ fn get_common_ids(data: Vec<String>) -> Vec<(String, usize)> {
         }
     });
 
-    counts.sort_by_key(|val| std::cmp::Reverse(val.1));
-    counts[..3].to_vec()
+    counts
 }
 
 fn process_input(data: Vec<(String, usize)>) -> usize {
@@ -30,25 +29,56 @@ mod test {
 
     #[test]
     fn test_dataset_a_yields_expected_output() {
-        let data = get_input_lines(DAY, "test_input_a");
-        let top_three = get_common_ids(data);
-        let result = process_input(top_three.clone());
-
+        let data = get_input_lines(DAY, "test_input");
+        let mut data = get_common_ids(data);
+        data.sort_by_key(|val| std::cmp::Reverse(val.1));
         assert!(
-            top_three
+            data[..3]
                 .iter()
                 .all(|(val, _)| val == "76" || val == "57" || val == "43")
         );
+
+        let result = process_input(data[..3].to_vec());
         assert_eq!(result, 186_276);
     }
 
     #[test]
-    fn input_a() {
-        let data = get_input_lines(DAY, "input_a");
-        let top_three = get_common_ids(data);
-        let result = process_input(top_three.clone());
+    fn test_dataset_b_yields_expected_output() {
+        let data = get_input_lines(DAY, "test_input");
+        let mut data = get_common_ids(data);
+        data.sort_by_key(|val| val.1);
 
+        assert!(
+            data[..3]
+                .iter()
+                .all(|(val, _)| val == "45" || val == "78" || val == "55")
+        );
+
+        let result = process_input(data[..3].to_vec());
+        assert_eq!(result, 193_050);
+    }
+
+    #[test]
+    fn part_1() {
+        let data = get_input_lines(DAY, "input_data");
+        let mut data = get_common_ids(data);
+        data.sort_by_key(|val| std::cmp::Reverse(val.1));
+
+        let result = process_input(data[..3].to_vec());
         assert_eq!(result, 82_169_685);
+
         println!("result_a={result}");
+    }
+
+    #[test]
+    fn part_2() {
+        let data = get_input_lines(DAY, "input_data");
+        let mut data = get_common_ids(data);
+        data.sort_by_key(|val| val.1);
+
+        let result = process_input(data[..3].to_vec());
+        assert_eq!(result, 201_179_790);
+
+        println!("result_b={result}");
     }
 }

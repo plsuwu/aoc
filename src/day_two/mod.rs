@@ -27,6 +27,30 @@ impl<'a> Lexer<'a> {
         self.steps
     }
 
+    pub fn reordered_dist(&mut self, key: &'a str) -> usize {
+        //   R  O  Y  G  B  V
+        //   V  B  G  Y  O  R
+
+        let mut reordered: Vec<char> = Vec::new();
+        for ch in key.chars() {
+            if self.input.find(ch).is_some() {
+                let cnt = self.count_all(ch);
+                let buf = vec![ch; cnt];
+                reordered.extend_from_slice(&buf[..]);
+            }
+        }
+
+        for ch in reordered {
+            self.find_next(|nc| nc == ch);
+        }
+
+        self.steps
+    }
+
+    fn count_all(&self, needle: char) -> usize {
+        self.input.chars().filter(|c| c == &needle).count()
+    }
+
     fn find_next(&mut self, pred: impl Fn(char) -> bool) {
         if let Some(idx) = self.seq.find(pred) {
             if self.peek_seq_at(idx) == self.peek_seq_at(self.seq_pos) {
@@ -43,10 +67,14 @@ impl<'a> Lexer<'a> {
         }
     }
 
+    fn get_next_in_seq(&self, s: usize) -> usize {
+        (self.seq_pos + s) % 6
+    }
+
     fn step_through(&mut self, s: usize) {
         self.in_pos += 1;
         self.steps += s;
-        self.seq_pos = (self.seq_pos + s) % 6;
+        self.seq_pos = self.get_next_in_seq(s);
     }
 
     fn peek_input_at(&self, pos: usize) -> Option<char> {
@@ -65,6 +93,7 @@ mod test {
 
     const DAY: &str = "day_two";
     const P1_SEQ: &str = "roygbv";
+    const P2_SEQ: &str = "rvbgyo";
 
     #[test]
     fn test_dataset_part_1() {
@@ -85,6 +114,24 @@ mod test {
     }
 
     #[test]
+    fn test_part_2() {
+        let vrvbvg = "vrvbvg";
+        let rybryb = "rybryb";
+        let groovyyoyo = "groovyyoyo";
+        let roygbvroygbvroygbv = "roygbvroygbvroygbv";
+
+        let mut lex_vrvbvg = Lexer::new(vrvbvg, P1_SEQ);
+        let mut lex_rybryb = Lexer::new(rybryb, P1_SEQ);
+        let mut lex_groovyyoyo = Lexer::new(groovyyoyo, P1_SEQ);
+        let mut lex_roygbvroygbvroygbv = Lexer::new(roygbvroygbvroygbv, P1_SEQ);
+
+        assert_eq!(lex_vrvbvg.reordered_dist(P2_SEQ), 33);
+        assert_eq!(lex_rybryb.reordered_dist(P2_SEQ), 32);
+        assert_eq!(lex_groovyyoyo.reordered_dist(P2_SEQ), 55);
+        assert_eq!(lex_roygbvroygbvroygbv.reordered_dist(P2_SEQ), 103);
+    }
+
+    #[test]
     fn part_1() {
         let lines = get_input_lines(DAY, REAL_INPUT_FILENAME);
         let data = &lines[0];
@@ -94,5 +141,16 @@ mod test {
         assert_eq!(dist, 3681);
 
         println!("result p1: {}", dist);
+    }
+
+    #[test]
+    fn part_2() {
+        let lines = get_input_lines(DAY, REAL_INPUT_FILENAME);
+        let data = &lines[0];
+
+        let mut l = Lexer::new(data, P1_SEQ);
+        let dist = l.reordered_dist(P2_SEQ);
+
+        println!("result p2: {}", dist);
     }
 }

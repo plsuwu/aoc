@@ -29,7 +29,7 @@ mod test {
 
     #[test]
     fn test_dataset_a_yields_expected_output() {
-        let data = get_input_lines(DAY, "test_input");
+        let data = get_input_lines(DAY, "test-input");
         let mut data = get_common_ids(data);
         data.sort_by_key(|val| std::cmp::Reverse(val.1));
         assert!(
@@ -44,7 +44,7 @@ mod test {
 
     #[test]
     fn test_dataset_b_yields_expected_output() {
-        let data = get_input_lines(DAY, "test_input");
+        let data = get_input_lines(DAY, "test-input");
         let mut data = get_common_ids(data);
         data.sort_by_key(|val| val.1);
 
@@ -60,7 +60,7 @@ mod test {
 
     #[test]
     fn part_1() {
-        let data = get_input_lines(DAY, "input_data");
+        let data = get_input_lines(DAY, "puzzle-input");
         let mut data = get_common_ids(data);
         data.sort_by_key(|val| std::cmp::Reverse(val.1));
 
@@ -72,7 +72,7 @@ mod test {
 
     #[test]
     fn part_2() {
-        let data = get_input_lines(DAY, "input_data");
+        let data = get_input_lines(DAY, "puzzle-input");
         let mut data = get_common_ids(data);
         data.sort_by_key(|val| val.1);
 

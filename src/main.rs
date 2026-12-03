@@ -1,9 +1,9 @@
 pub mod utils;
 
-mod day_one;
-mod day_two;
-
+mod day_1;
+mod day_2;
+mod day_3;
 
 fn main() {
-    println!("hiii");
+    panic!("lmfoa");
 }

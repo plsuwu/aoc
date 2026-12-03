@@ -25,7 +25,7 @@ mod test {
     use super::*;
     use crate::utils::*;
 
-    const DAY: &str = "day_one";
+    const DAY: &str = "day_1";
 
     #[test]
     fn test_dataset_a_yields_expected_output() {

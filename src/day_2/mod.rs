@@ -91,7 +91,7 @@ mod test {
     use super::*;
     use crate::utils::*;
 
-    const DAY: &str = "day_two";
+    const DAY: &str = "day_2";
     const P1_SEQ: &str = "roygbv";
     const P2_SEQ: &str = "rvbgyo";
 

@@ -39,14 +39,6 @@ impl Point {
 
         (-dy, dx) // offsets `(point.x, point.y)`
     }
-
-    // ??
-    pub fn rotate_edge_180(&self, other: &Self) -> (isize, isize) {
-        let dx = other.x as isize - self.x as isize;
-        let dy = other.y as isize - self.y as isize;
-
-        (dy, -dx)
-    }
 }
 
 #[derive(Debug)]
@@ -64,10 +56,8 @@ impl Row {
     pub fn get_next(&self, curr: &Point) -> Option<Point> {
         self.points
             .iter()
-            .skip_while(|p| p.x <= curr.x || !p.is_tree())
-            .collect::<Vec<_>>()
-            .first()
-            .map(|v| **v)
+            .find(|p| p.x > curr.x && p.is_tree())
+            .copied()
     }
 }
 
@@ -117,7 +107,7 @@ impl Map {
     }
 
     pub fn get_point_at(&self, x: usize, y: usize) -> Option<Point> {
-        (self.max_y() >= y && self.0[y].points.len() >= x).then_some(self.0[y].points[x])
+        (self.max_y() >= y && self.0[y].points.len() > x).then_some(self.0[y].points[x])
     }
 
     pub fn max_y(&self) -> usize {
@@ -136,19 +126,18 @@ pub fn count_rotated_boxes(lines: &[String]) -> usize {
     let mut prev;
 
     while row_idx < map.max_y() {
-        let row = map.0[row_idx].points.clone();
+        let row = &map.0[row_idx].points;
         let mut n = 1;
         while row_idx + n < map.max_y() {
             let next_row = &map.0[row_idx + n];
-
-            for p_curr in row.clone() {
+            for p_curr in row {
                 if !p_curr.is_tree() {
                     continue;
                 }
 
-                prev = p_curr;
+                prev = *p_curr;
                 while let Some(p_pair) = next_row.get_next(&prev) {
-                    if map.is_rotated_box(&p_curr, &p_pair) {
+                    if map.is_rotated_box(p_curr, &p_pair) {
                         boxes += 1;
                     }
 
@@ -168,7 +157,7 @@ pub fn count_aligned_boxes(lines: &[String]) -> usize {
     let map = Map::new(lines);
 
     for row in &map.0 {
-        for p_curr in row.points.clone() {
+        for p_curr in row.points.iter().copied() {
             if !p_curr.is_tree() {
                 continue;
             }
